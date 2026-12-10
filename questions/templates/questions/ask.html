@@ -1,0 +1,44 @@
+{% extends "form_page.html" %}
+
+{% block title %}Задать вопрос{% endblock %}
+
+{% block content %}
+<div class="col-xl-10">
+    <h1 class="h3 mb-4">Задать вопрос</h1>
+    <form method="post" data-demo-form>
+        {% csrf_token %}
+        <div class="alert alert-danger" role="alert" data-form-error hidden>
+            Проверьте выделенные поля и попробуйте ещё раз.
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="title">Заголовок</label>
+            <input class="form-control" id="title" name="title" type="text" aria-describedby="title-hint title-error"
+                maxlength="120" required />
+            <div class="form-text" id="title-hint">Кратко опишите проблему. До 120 символов.</div>
+            <div class="invalid-feedback" id="title-error" data-field-error></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="question-text">Текст вопроса</label>
+            <textarea class="form-control" id="question-text" name="question-text"
+                aria-describedby="question-text-hint question-text-error" rows="7" maxlength="3000" required></textarea>
+            <div class="form-text" id="question-text-hint">Опишите, что ожидали и что получилось. До
+                3000 символов.</div>
+            <div class="invalid-feedback" id="question-text-error" data-field-error></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="tags">Теги</label>
+            <input class="form-control" id="tags" name="tags" type="text" aria-describedby="tags-hint tags-error"
+                maxlength="90" data-tags />
+            <div class="form-text" id="tags-hint">До трёх тегов через запятую, например HTML, CSS,
+                Bootstrap.</div>
+            <div class="invalid-feedback" id="tags-error" data-field-error></div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Опубликовать вопрос</button>
+        <div class="form-text" role="status" data-form-status></div>
+    </form>
+</div>
+{% endblock %}
