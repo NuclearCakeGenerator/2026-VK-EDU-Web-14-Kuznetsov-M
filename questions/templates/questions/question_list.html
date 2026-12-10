@@ -1,0 +1,14 @@
+<h1 class="h3 mb-3">{{ page_title }}</h1>
+
+<nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Списки вопросов">
+    <a href="{% url 'questions:index' %}" aria-current="{{ current_index|default:'false' }}">Новые</a>
+    <a href="{% url 'questions:hot' %}" aria-current="{{ current_hot|default:'false' }}">Популярные</a>
+</nav>
+
+<div class="d-grid gap-3">
+    {% for question in questions %}
+    {% include "questions/question_card.html" with question=question only %}
+    {% empty %}
+    <p>Вопросов пока нет.</p>
+    {% endfor %}
+</div>

@@ -26,7 +26,7 @@ def hot(request):
     )
     return render(
         request,
-        "questions/index.html",
+        "questions/hot.html",
         {
             "page_title": "Популярные вопросы",
             "questions": questions,
@@ -46,7 +46,7 @@ def by_tag(request, tag):
     )
     return render(
         request,
-        "questions/index.html",
+        "questions/tag.html",
         {
             "page_title": f"Вопросы по тегу «{tag}»",
             "questions": questions,
