@@ -15,7 +15,17 @@ def vote_score(votes, target_field):
     return Coalesce(models.Subquery(totals), 0, output_field=models.BigIntegerField())
 
 
+def current_vote(votes, target_field, user):
+    if not user.is_authenticated:
+        return models.Value(0)
+    value = votes.filter(user=user, **{target_field: models.OuterRef("pk")}).values("value")
+    return Coalesce(models.Subquery(value), 0, output_field=models.IntegerField())
+
+
 class QuestionQuerySet(models.QuerySet):
+    def with_user_vote(self, user):
+        return self.annotate(vote=current_vote(QuestionLike.objects, "question_id", user))
+
     def with_list_data(self):
         answer_counts = (
             Answer.objects.filter(question_id=models.OuterRef("pk"))
@@ -43,10 +53,16 @@ class QuestionQuerySet(models.QuerySet):
 
 
 class AnswerQuerySet(models.QuerySet):
+    def with_score(self):
+        return self.annotate(score=vote_score(AnswerLike.objects, "answer_id"))
+
+    def with_user_vote(self, user):
+        return self.annotate(vote=current_vote(AnswerLike.objects, "answer_id", user))
+
     def popular(self):
         return (
             self.select_related("author__profile")
-            .annotate(score=vote_score(AnswerLike.objects, "answer_id"))
+            .with_score()
             .order_by("-score", "-created_at", "-pk")
         )
 
@@ -141,6 +157,15 @@ class Answer(models.Model):
 
     def __str__(self):
         return self.text[:60]
+
+    def page_number(self, per_page):
+        score = self.likes.aggregate(total=models.Sum("value", default=0))["total"]
+        preceding = self.question.answers.with_score().filter(
+            models.Q(score__gt=score)
+            | models.Q(score=score, created_at__gt=self.created_at)
+            | models.Q(score=score, created_at=self.created_at, pk__gt=self.pk)
+        ).count()
+        return preceding // per_page + 1
 
 
 class VoteValue(models.IntegerChoices):

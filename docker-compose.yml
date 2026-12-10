@@ -29,6 +29,18 @@ services:
       timeout: 3s
       retries: 12
 
+  nginx:
+    image: nginx:stable-alpine
+    profiles: ["proxy"]
+    depends_on:
+      - web
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static:/srv/static:ro
+      - media_data:/srv/media:ro
+
 volumes:
   media_data:
   postgres_data:

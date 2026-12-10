@@ -68,6 +68,9 @@ if DEBUG_TOOLBAR_ENABLED:
                 break
 
 ROOT_URLCONF = "application.urls"
+LOGIN_URL = "core:login"
+LOGIN_REDIRECT_URL = "questions:index"
+CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 
 TEMPLATES = [
     {

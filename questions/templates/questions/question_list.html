@@ -7,7 +7,7 @@
 
 <div class="d-grid gap-3">
     {% for question in questions %}
-    {% include "questions/question_card.html" with question=question only %}
+    {% include "questions/question_card.html" with question=question %}
     {% empty %}
     <p>Вопросов пока нет.</p>
     {% endfor %}

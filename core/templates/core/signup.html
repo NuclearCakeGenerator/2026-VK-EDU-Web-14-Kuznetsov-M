@@ -2,70 +2,12 @@
 
 {% block title %}Регистрация{% endblock %}
 
-{% block content %}
-<div class="col-xl-9">
-    <h1 class="h3 mb-4">Регистрация</h1>
-    <form method="post" enctype="multipart/form-data" data-demo-form>
-        {% csrf_token %}
-        <div class="alert alert-danger" role="alert" data-form-error hidden>
-            Проверьте выделенные поля и попробуйте ещё раз.
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="username">Логин</label>
-            <input class="form-control" id="username" name="username" type="text"
-                aria-describedby="username-hint username-error" autocomplete="username" maxlength="30" required />
-            <div class="form-text" id="username-hint">Используется для входа. До 30 символов.</div>
-            <div class="invalid-feedback" id="username-error" data-field-error></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="email">Электронная почта</label>
-            <input class="form-control" id="email" name="email" type="email" aria-describedby="email-hint email-error"
-                autocomplete="email" maxlength="254" required />
-            <div class="form-text" id="email-hint">Например, name@example.com.</div>
-            <div class="invalid-feedback" id="email-error" data-field-error></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="nickname">Никнейм</label>
-            <input class="form-control" id="nickname" name="nickname" type="text"
-                aria-describedby="nickname-hint nickname-error" autocomplete="nickname" maxlength="40" required />
-            <div class="form-text" id="nickname-hint">Отображается рядом с вопросами и ответами. До 40
-                символов.</div>
-            <div class="invalid-feedback" id="nickname-error" data-field-error></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="password">Пароль</label>
-            <input class="form-control" id="password" name="password" type="password"
-                aria-describedby="password-hint password-error" autocomplete="new-password" minlength="8"
-                maxlength="128" required />
-            <div class="form-text" id="password-hint">От 8 до 128 символов.</div>
-            <div class="invalid-feedback" id="password-error" data-field-error></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="password-confirmation">Повторите пароль</label>
-            <input class="form-control" id="password-confirmation" name="password-confirmation" type="password"
-                aria-describedby="password-confirmation-hint password-confirmation-error" autocomplete="new-password"
-                maxlength="128" data-match="password" required />
-            <div class="form-text" id="password-confirmation-hint">Введите тот же пароль ещё раз.</div>
-            <div class="invalid-feedback" id="password-confirmation-error" data-field-error></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="avatar">Аватарка</label>
-            <input class="form-control" id="avatar" name="avatar" type="file"
-                aria-describedby="avatar-hint avatar-error" accept="image/png,image/jpeg,image/webp" />
-            <div class="form-text" id="avatar-hint">PNG, JPEG или WebP. Можно оставить стандартную
-                аватарку.</div>
-            <div class="invalid-feedback" id="avatar-error" data-field-error></div>
-        </div>
-
-        <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
-        <div class="form-text" role="status" data-form-status></div>
-    </form>
-    <p class="mt-3 mb-0">Уже есть аккаунт? <a href="{% url 'core:login' %}">Войти</a>.</p>
-</div>
+{% block form_content %}
+<h1 class="h3 mb-4">Регистрация</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+</form>
+<p class="mt-3 mb-0">Уже есть аккаунт? <a href="{% url 'core:login' %}">Войти</a>.</p>
 {% endblock %}

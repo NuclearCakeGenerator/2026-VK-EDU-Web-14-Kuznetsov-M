@@ -1,6 +1,6 @@
 # 2026-VK-EDU-Web-14-Kuznetsov-M
 
-Учебный сайт «Вопросы и ответы» на Django и PostgreSQL. Публичные страницы показывают вопросы и ответы из базы с сортировкой, фильтрацией по тегам и пагинацией. Записями можно управлять в русскоязычной админке.
+Учебный сайт «Вопросы и ответы» на Django и PostgreSQL. Вопросы можно искать по тегам и просматривать по дате или рейтингу. После регистрации доступны профиль, публикация вопросов и ответов и голосование. Автор вопроса может отметить правильный ответ. Записями также можно управлять в русскоязычной админке.
 
 ## Окружение
 
@@ -29,6 +29,17 @@ docker compose --env-file .env.docker exec web python manage.py migrate
 ```bash
 docker compose --env-file .env.docker exec web python manage.py createsuperuser
 ```
+
+### Запуск с nginx
+
+Профиль `proxy` подключает nginx для проксирования Django и раздачи `/static/` и `/media/`. После основного запуска выполните:
+
+```bash
+docker compose --env-file .env.docker exec web python manage.py collectstatic --noinput
+docker compose --env-file .env.docker --profile proxy up -d nginx
+```
+
+Откройте `http://localhost:8080/`. Аватары загружаются через форму профиля. Поддерживаются PNG, JPEG и WebP размером до 2 МБ.
 
 ## Локальный запуск Django
 
@@ -73,7 +84,9 @@ docker compose --env-file .env.docker exec web python manage.py test
 - `/hot/` — популярные вопросы.
 - `/tag/<slug>/` — вопросы с выбранным тегом.
 - `/question/<id>/` — вопрос и ответы.
-- `/ask/`, `/login/`, `/signup/`, `/profile/` — формы и профиль.
+- `/ask/` — добавление вопроса.
+- `/login/`, `/signup/`, `/profile/` — вход, регистрация и профиль.
+- `/logout/` — выход через POST из шапки сайта.
 - `/admin/` — административная панель.
 
 Списки показывают по 20 вопросов, страница вопроса — по 30 ответов. Чтобы открыть следующую страницу, используйте ссылки пагинации или параметр `?page=2`.
