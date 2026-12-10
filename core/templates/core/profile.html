@@ -1,0 +1,60 @@
+{% extends "form_page.html" %}
+{% load static %}
+
+{% block title %}Настройки профиля{% endblock %}
+
+{% block content %}
+<div class="col-xl-9">
+    <h1 class="h3 mb-4">Настройки профиля</h1>
+    <form method="post" enctype="multipart/form-data" data-demo-form>
+        {% csrf_token %}
+        <div class="alert alert-danger" role="alert" data-form-error hidden>
+            Проверьте выделенные поля и попробуйте ещё раз.
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="username">Логин</label>
+            <input class="form-control" id="username" name="username" type="text"
+                aria-describedby="username-hint username-error" autocomplete="username" maxlength="30"
+                value="{{ profile.username }}" required />
+            <div class="form-text" id="username-hint">Используется для входа. До 30 символов.</div>
+            <div class="invalid-feedback" id="username-error" data-field-error></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="email">Электронная почта</label>
+            <input class="form-control" id="email" name="email" type="email" aria-describedby="email-hint email-error"
+                autocomplete="email" maxlength="254" value="{{ profile.email }}" required />
+            <div class="form-text" id="email-hint">Введите адрес в формате name@example.com.</div>
+            <div class="invalid-feedback" id="email-error" data-field-error></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="nickname">Никнейм</label>
+            <input class="form-control" id="nickname" name="nickname" type="text"
+                aria-describedby="nickname-hint nickname-error" autocomplete="nickname" maxlength="40"
+                value="{{ profile.nickname }}" required />
+            <div class="form-text" id="nickname-hint">Отображается рядом с вопросами и ответами. До 40
+                символов.</div>
+            <div class="invalid-feedback" id="nickname-error" data-field-error></div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="{% static 'img/avatar.png' %}" class="rounded-circle" alt="" width="64" height="64" />
+            <span class="text-body-secondary">Текущая аватарка</span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="avatar">Новая аватарка</label>
+            <input class="form-control" id="avatar" name="avatar" type="file"
+                aria-describedby="avatar-hint avatar-error" accept="image/png,image/jpeg,image/webp" />
+            <div class="form-text" id="avatar-hint">Оставьте поле пустым, чтобы сохранить текущую
+                аватарку. Поддерживаются PNG, JPEG и WebP.</div>
+            <div class="invalid-feedback" id="avatar-error" data-field-error></div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+        <div class="form-text" role="status" data-form-status></div>
+    </form>
+</div>
+{% endblock %}
