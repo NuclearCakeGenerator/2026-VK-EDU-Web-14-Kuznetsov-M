@@ -1,0 +1,60 @@
+{% extends "questions/voting_page.html" %}
+
+{% block content %}
+{% include "questions/question_card.html" with question=question detail=True %}
+
+<section id="answers" class="my-4" aria-labelledby="answers-title">
+    <h2 class="h4 mb-3" id="answers-title">Ответы</h2>
+
+    <div class="d-grid gap-3">
+        {% for answer in answers %}
+        <article class="card" id="answer-{{ answer.pk }}">
+            <div class="card-body">
+                {% include "questions/byline.html" with entry=answer only %}
+                <p>{{ answer.text|linebreaksbr }}</p>
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                    {% url 'questions:answer_vote' answer.pk as vote_url %}
+                    {% include "questions/voting.html" with entry=answer label="Голосование за ответ" %}
+                    <div class="d-flex flex-column align-items-start gap-2">
+                        {% if answer.is_correct %}
+                        <span class="badge text-bg-success" data-correct-badge="{{ answer.pk }}">Правильный ответ</span>
+                        {% else %}
+                        <span class="badge text-bg-success" data-correct-badge="{{ answer.pk }}" hidden>Правильный ответ</span>
+                        {% endif %}
+                        {% if request.user.pk == question.author_id %}
+                        <form method="post" action="{% url 'questions:accept_answer' question.pk %}"
+                            data-accept-form data-answer="{{ answer.pk }}"
+                            data-login-url="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-success" type="submit" name="answer_id"
+                                value="{{ answer.pk }}" aria-pressed="{{ answer.is_correct|yesno:'true,false' }}">
+                                {% if answer.is_correct %}Снять отметку{% else %}Отметить правильным{% endif %}
+                            </button>
+                            <p class="small text-danger mb-0" role="status" data-ajax-error></p>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <p>Ответов пока нет.</p>
+        {% endfor %}
+    </div>
+    {% include "questions/pagination.html" with page=answers pagination_label="Страницы ответов" fragment="#answers" %}
+</section>
+
+<section aria-labelledby="reply-title">
+    <h2 class="h4 mb-3" id="reply-title">Ваш ответ</h2>
+    {% if request.user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {% include "form_fields.html" %}
+        <button class="btn btn-primary" type="submit">Отправить ответ</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">Войдите</a>, чтобы ответить.</p>
+    <button class="btn btn-primary" type="button" disabled title="Войдите, чтобы ответить">Отправить ответ</button>
+    {% endif %}
+</section>
+{% endblock %}
