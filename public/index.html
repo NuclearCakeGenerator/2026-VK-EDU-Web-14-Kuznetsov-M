@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Новые вопросы — Вопросы и ответы</title>
+    <link rel="icon" type="image/png" href="static/img/favicon.png" />
+    <link rel="stylesheet" href="static/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="static/css/voting.css" />
+    <script src="static/js/voting.js" defer></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <header class="border-bottom py-3">
+        <div class="container">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-md-auto">
+                    <a class="fw-bold text-body text-decoration-none" href="index.html">
+                        Вопросы и ответы
+                    </a>
+                </div>
+
+                <div class="col-12 col-md">
+                    <form class="input-group" role="search" action="index.html" method="get">
+                        <label class="visually-hidden" for="search">Поиск по вопросам</label>
+                        <input class="form-control" id="search" name="q" type="search"
+                            placeholder="Поиск по вопросам" />
+                        <button class="btn btn-outline-secondary" type="submit">
+                            Найти
+                        </button>
+                    </form>
+                </div>
+
+                <div class="col-12 col-md-auto d-flex flex-wrap align-items-center gap-3">
+                    <a class="btn btn-primary" href="ask.html">Задать вопрос</a>
+                    <nav class="d-flex flex-wrap gap-2" aria-label="Аккаунт">
+                        <a href="login.html">Войти</a>
+                        <a href="signup.html">Регистрация</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-grow-1 py-4">
+        <div class="row g-4">
+            <main class="col-12 col-md-8 col-lg-9">
+                <h1 class="h3 mb-4">Новые вопросы</h1>
+
+                <div class="d-grid gap-3 mb-4">
+                    <article class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <img class="rounded-circle flex-shrink-0" src="static/img/avatar.png" alt="" width="40"
+                                    height="40" />
+                                <div class="small">
+                                    <div class="fw-semibold">Анна</div>
+                                    <time class="text-body-secondary" datetime="2026-12-10T10:15:00+03:00">
+                                        10 декабря 2026, 10:15
+                                    </time>
+                                </div>
+                            </div>
+
+                            <h2 class="h5">
+                                <a href="question.html?id=1">Как сделать две колонки в Bootstrap?</a>
+                            </h2>
+                            <p>
+                                Хочу, чтобы на широком экране боковая колонка была справа, а
+                                на телефоне переходила под основной блок.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <a class="badge text-bg-light border" href="tag.html?tag=bootstrap">Bootstrap</a>
+                                <a class="badge text-bg-light border" href="tag.html?tag=css">CSS</a>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2" role="group"
+                                    aria-label="Голосование" data-voting>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="1"
+                                        aria-pressed="false">
+                                        Лайк
+                                    </button>
+                                    <output class="small text-nowrap">Рейтинг: <span data-score>7</span></output>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="-1"
+                                        aria-pressed="false">
+                                        Дизлайк
+                                    </button>
+                                </div>
+                                <a class="small" href="question.html?id=1">3 ответа</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <img class="rounded-circle flex-shrink-0" src="static/img/avatar.png" alt="" width="40"
+                                    height="40" />
+                                <div class="small">
+                                    <div class="fw-semibold">Иван</div>
+                                    <time class="text-body-secondary" datetime="2026-12-09T18:40:00+03:00">
+                                        9 декабря 2026, 18:40
+                                    </time>
+                                </div>
+                            </div>
+
+                            <h2 class="h5">
+                                <a href="question.html?id=2">Чем отличается section от article?</a>
+                            </h2>
+                            <p>
+                                Разбираюсь в семантических тегах HTML и хочу понять, какой тег
+                                использовать для карточки вопроса.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <a class="badge text-bg-light border" href="tag.html?tag=html">HTML</a>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2" role="group"
+                                    aria-label="Голосование" data-voting>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="1"
+                                        aria-pressed="true">
+                                        Лайк
+                                    </button>
+                                    <output class="small text-nowrap">Рейтинг: <span data-score>12</span></output>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="-1"
+                                        aria-pressed="false">
+                                        Дизлайк
+                                    </button>
+                                </div>
+                                <a class="small" href="question.html?id=2">2 ответа</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <img class="rounded-circle flex-shrink-0" src="static/img/avatar.png" alt="" width="40"
+                                    height="40" />
+                                <div class="small">
+                                    <div class="fw-semibold">Мария</div>
+                                    <time class="text-body-secondary" datetime="2026-12-08T14:05:00+03:00">
+                                        8 декабря 2026, 14:05
+                                    </time>
+                                </div>
+                            </div>
+
+                            <h2 class="h5">
+                                <a href="question.html?id=3">Как обработать нажатие кнопки в JavaScript?</a>
+                            </h2>
+                            <p>
+                                Пробую изменить число на странице по нажатию кнопки. Как
+                                подключить обработчик события click?
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <a class="badge text-bg-light border" href="tag.html?tag=javascript">JavaScript</a>
+                                <a class="badge text-bg-light border" href="tag.html?tag=html">HTML</a>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2" role="group"
+                                    aria-label="Голосование" data-voting>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="1"
+                                        aria-pressed="false">
+                                        Лайк
+                                    </button>
+                                    <output class="small text-nowrap">Рейтинг: <span data-score>-2</span></output>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="-1"
+                                        aria-pressed="true">
+                                        Дизлайк
+                                    </button>
+                                </div>
+                                <a class="small" href="question.html?id=3">1 ответ</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <nav aria-label="Страницы вопросов">
+                    <ul class="pagination pagination-sm flex-wrap mb-0">
+                        <li class="page-item disabled">
+                            <span class="page-link">Назад</span>
+                        </li>
+                        <li class="page-item active">
+                            <span class="page-link" aria-current="page">1</span>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="index.html?page=2">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="index.html?page=3">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="index.html?page=2">Далее</a>
+                        </li>
+                    </ul>
+                </nav>
+            </main>
+
+            <aside class="col-12 col-md-4 col-lg-3">
+                <section class="mb-4" aria-labelledby="popular-tags">
+                    <h2 class="h5" id="popular-tags">Популярные теги</h2>
+                    <ul class="list-inline mb-0">
+                        <li class="list-inline-item">HTML</li>
+                        <li class="list-inline-item">CSS</li>
+                        <li class="list-inline-item">JavaScript</li>
+                    </ul>
+                </section>
+
+                <section aria-labelledby="best-members">
+                    <h2 class="h5" id="best-members">Лучшие участники</h2>
+                    <ul class="mb-0">
+                        <li>Анна</li>
+                        <li>Иван</li>
+                        <li>Мария</li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <footer class="border-top py-3">
+        <div class="container text-body-secondary">Вопросы и ответы</div>
+    </footer>
+</body>
+
+</html>

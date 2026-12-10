@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Задать вопрос — Вопросы и ответы</title>
+    <link rel="icon" type="image/png" href="static/img/favicon.png" />
+    <link rel="stylesheet" href="static/css/bootstrap.min.css" />
+    <script src="static/js/forms.js" defer></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <header class="border-bottom py-3">
+        <div class="container">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-md-auto">
+                    <a class="fw-bold text-body text-decoration-none" href="index.html">
+                        Вопросы и ответы
+                    </a>
+                </div>
+
+                <div class="col-12 col-md">
+                    <form class="input-group" role="search" action="index.html" method="get">
+                        <label class="visually-hidden" for="search">Поиск по вопросам</label>
+                        <input class="form-control" id="search" name="q" type="search"
+                            placeholder="Поиск по вопросам" />
+                        <button class="btn btn-outline-secondary" type="submit">
+                            Найти
+                        </button>
+                    </form>
+                </div>
+
+                <div class="col-12 col-md-auto d-flex flex-wrap align-items-center gap-3">
+                    <a class="btn btn-primary" href="ask.html">Задать вопрос</a>
+                    <nav class="d-flex flex-wrap gap-2" aria-label="Аккаунт">
+                        <a href="login.html">Войти</a>
+                        <a href="signup.html">Регистрация</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-grow-1 py-4">
+        <div class="row g-4">
+            <main class="col-12 col-md-8 col-lg-9">
+                <div class="col-xl-10">
+                    <h1 class="h3 mb-4">Задать вопрос</h1>
+                    <form method="post" data-demo-form>
+                        <div class="alert alert-danger" role="alert" data-form-error hidden>
+                            Проверьте выделенные поля и попробуйте ещё раз.
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Заголовок</label>
+                            <input class="form-control" id="title" name="title" type="text"
+                                aria-describedby="title-hint title-error" maxlength="120" required />
+                            <div class="form-text" id="title-hint">Кратко опишите проблему. До 120 символов.</div>
+                            <div class="invalid-feedback" id="title-error" data-field-error></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="question-text">Текст вопроса</label>
+                            <textarea class="form-control" id="question-text" name="question-text"
+                                aria-describedby="question-text-hint question-text-error" rows="7" maxlength="3000"
+                                required></textarea>
+                            <div class="form-text" id="question-text-hint">Опишите, что ожидали и что получилось. До
+                                3000 символов.</div>
+                            <div class="invalid-feedback" id="question-text-error" data-field-error></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="tags">Теги</label>
+                            <input class="form-control" id="tags" name="tags" type="text"
+                                aria-describedby="tags-hint tags-error" maxlength="90" data-tags />
+                            <div class="form-text" id="tags-hint">До трёх тегов через запятую, например HTML, CSS,
+                                Bootstrap.</div>
+                            <div class="invalid-feedback" id="tags-error" data-field-error></div>
+                        </div>
+
+                        <button class="btn btn-primary" type="submit">Опубликовать вопрос</button>
+                        <div class="form-text" role="status" data-form-status></div>
+                    </form>
+                </div>
+            </main>
+
+            <aside class="col-12 col-md-4 col-lg-3">
+                <section class="mb-4" aria-labelledby="popular-tags">
+                    <h2 class="h5" id="popular-tags">Популярные теги</h2>
+                    <ul class="list-inline mb-0">
+                        <li class="list-inline-item">HTML</li>
+                        <li class="list-inline-item">CSS</li>
+                        <li class="list-inline-item">JavaScript</li>
+                    </ul>
+                </section>
+
+                <section aria-labelledby="best-members">
+                    <h2 class="h5" id="best-members">Лучшие участники</h2>
+                    <ul class="mb-0">
+                        <li>Анна</li>
+                        <li>Иван</li>
+                        <li>Мария</li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <footer class="border-top py-3">
+        <div class="container text-body-secondary">Вопросы и ответы</div>
+    </footer>
+</body>
+
+</html>
