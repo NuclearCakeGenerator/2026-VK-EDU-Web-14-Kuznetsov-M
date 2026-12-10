@@ -25,3 +25,4 @@ venv/
 .env
 .env.docker
 .env.local
+.env.admin
