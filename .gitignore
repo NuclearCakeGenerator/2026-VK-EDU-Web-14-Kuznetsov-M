@@ -18,3 +18,8 @@ node_modules/
 venv/
 /dist/
 /build/
+/static/
+/media/
+
+# Секреты
+.env
