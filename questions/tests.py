@@ -1,6 +1,10 @@
+from io import StringIO
+
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, transaction
-from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.core.management import call_command
+from django.db import IntegrityError, connection, transaction
+from django.test import RequestFactory, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from core.models import Profile
@@ -9,7 +13,10 @@ from .models import Answer, AnswerLike, Question, QuestionLike, Tag, VoteValue
 from .pagination import paginate
 
 
-class QuestionListTemplateTests(SimpleTestCase):
+class QuestionListTemplateTests(TestCase):
+    def setUp(self):
+        Tag.objects.create(name="HTML", slug="html")
+
     def test_each_list_renders_its_page_template_and_shared_list(self):
         pages = (
             ("index", {}, "index.html"),
@@ -32,7 +39,21 @@ class QuestionListTemplateTests(SimpleTestCase):
                     )
 
 
-class PaginationTests(SimpleTestCase):
+class PaginationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = get_user_model().objects.create_user(username="author")
+        questions = Question.objects.bulk_create(
+            Question(title=f"Вопрос {number}", author=author) for number in range(22)
+        )
+        tag = Tag.objects.create(name="HTML", slug="html")
+        tag.questions.add(*questions)
+        cls.question = questions[0]
+        Answer.objects.bulk_create(
+            Answer(question=cls.question, author=author, text=f"Ответ {number}")
+            for number in range(31)
+        )
+
     def test_paginate_defaults_to_first_page_for_missing_or_invalid_number(self):
         requests = RequestFactory()
         for number in (None, "", "abc", "1.5", "0", "-1", "99"):
@@ -57,8 +78,8 @@ class PaginationTests(SimpleTestCase):
                 self.assertEqual(len(first_page), 20)
                 self.assertEqual(second_page.number, 2)
                 self.assertTrue(second_page.has_previous())
-                first_ids = {question["id"] for question in first_page}
-                second_ids = {question["id"] for question in second_page}
+                first_ids = {question.pk for question in first_page}
+                second_ids = {question.pk for question in second_page}
                 self.assertTrue(second_ids)
                 self.assertTrue(first_ids.isdisjoint(second_ids))
                 self.assertContains(second, 'href="?page=1&amp;q=html"')
@@ -69,7 +90,7 @@ class PaginationTests(SimpleTestCase):
                 )
 
     def test_question_answers_have_their_own_pagination(self):
-        path = reverse("questions:detail", kwargs={"question_id": 35})
+        path = self.question.get_absolute_url()
         first = self.client.get(path)
         second = self.client.get(path, {"page": 2})
         self.assertEqual(len(first.context["answers"]), 30)
@@ -81,12 +102,43 @@ class PaginationTests(SimpleTestCase):
         )
 
     def test_empty_tag_omits_pagination(self):
+        Tag.objects.create(name="Пустой тег", slug="empty")
         response = self.client.get(
-            reverse("questions:tag", kwargs={"tag": "missing"}), {"page": 2}
+            reverse("questions:tag", kwargs={"tag": "empty"}), {"page": 2}
         )
         self.assertEqual(response.context["questions"].number, 1)
         self.assertContains(response, "Вопросов пока нет.")
         self.assertNotContains(response, 'aria-label="Страницы вопросов"')
+
+    def test_unknown_question_or_tag_returns_404(self):
+        for path in ("/question/999999/", "/question/not-a-number/", "/tag/missing/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_queries_do_not_increase_with_more_items_per_page(self):
+        for path in ("/", "/hot/", "/tag/html/", self.question.get_absolute_url()):
+            counts = []
+            for number in (1, 2):
+                with CaptureQueriesContext(connection) as queries:
+                    response = self.client.get(path, {"page": number})
+                self.assertEqual(response.status_code, 200)
+                counts.append(len(queries))
+            with self.subTest(path=path):
+                self.assertEqual(counts[0], counts[1])
+
+
+class FillDatabaseTests(TestCase):
+    def test_command_appends_the_exact_counts_on_repeated_runs(self):
+        user_model = get_user_model()
+        user_model.objects.create_user(username="existing")
+        for runs in (1, 2):
+            call_command("fill_db", 2, stdout=StringIO())
+            self.assertEqual(user_model.objects.count(), 1 + 2 * runs)
+            self.assertEqual(Profile.objects.count(), 2 * runs)
+            self.assertEqual(Tag.objects.count(), 2 * runs)
+            self.assertEqual(Question.objects.count(), 20 * runs)
+            self.assertEqual(Answer.objects.count(), 200 * runs)
+            self.assertEqual(QuestionLike.objects.count() + AnswerLike.objects.count(), 400 * runs)
 
 
 class QuestionModelTests(TestCase):

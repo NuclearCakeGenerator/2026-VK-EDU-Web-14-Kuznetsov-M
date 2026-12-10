@@ -10,8 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
+from ipaddress import IPv4Address
 from os import environ
+from pathlib import Path
+from sys import argv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,9 +25,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Development key for local use.
 SECRET_KEY = environ["DJANGO_SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = environ.get("DJANGO_DEBUG", "0") == "1"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 
 # Application definition
@@ -51,6 +53,20 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+DEBUG_TOOLBAR_ENABLED = DEBUG and "test" not in argv
+if DEBUG_TOOLBAR_ENABLED:
+    INSTALLED_APPS.append("debug_toolbar")
+    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    INTERNAL_IPS = ["127.0.0.1", "::1"]
+    routes = Path("/proc/net/route")
+    if environ.get("DJANGO_IN_DOCKER") == "1" and routes.is_file():
+        # Docker forwards the published port through the Compose network gateway.
+        for line in routes.read_text().splitlines()[1:]:
+            _, destination, gateway, *_ = line.split()
+            if destination == "00000000" and gateway != "00000000":
+                INTERNAL_IPS.append(str(IPv4Address(bytes.fromhex(gateway)[::-1])))
+                break
+
 ROOT_URLCONF = "application.urls"
 
 TEMPLATES = [
@@ -63,6 +79,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "questions.context_processors.sidebar",
             ],
         },
     },

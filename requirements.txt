@@ -1,5 +1,7 @@
 asgiref==3.13.0
 Django==5.2.20
+django-debug-toolbar==6.2.0
+Faker==40.69.0
 Pillow==13.0.0
 sqlparse==0.6.1
 psycopg[binary]>=3.3,<4

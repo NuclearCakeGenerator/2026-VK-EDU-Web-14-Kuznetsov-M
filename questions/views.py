@@ -1,82 +1,38 @@
-from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
-from .data import QUESTIONS
+from .models import Question, Tag
 from .pagination import paginate
 
-QUESTIONS_PER_PAGE = 10
-ANSWERS_PER_PAGE = 15
+QUESTIONS_PER_PAGE = 20
+ANSWERS_PER_PAGE = 30
+
+
+def render_list(request, template, title, questions):
+    return render(request, template, {
+        "page_title": title,
+        "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
+    })
 
 
 def index(request):
-    questions = sorted(
-        QUESTIONS, key=lambda question: question["created_at"], reverse=True
-    )
-    return render(
-        request,
-        "questions/index.html",
-        {
-            "page_title": "Новые вопросы",
-            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
-        },
-    )
+    return render_list(request, "questions/index.html", "Новые вопросы", Question.objects.new())
 
 
 def hot(request):
-    questions = sorted(
-        QUESTIONS,
-        key=lambda question: (question["score"], question["created_at"]),
-        reverse=True,
-    )
-    return render(
-        request,
-        "questions/hot.html",
-        {
-            "page_title": "Популярные вопросы",
-            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
-        },
-    )
+    return render_list(request, "questions/hot.html", "Популярные вопросы", Question.objects.popular())
 
 
 def by_tag(request, tag):
-    tag = tag.casefold()
-    questions = [
-        question
-        for question in QUESTIONS
-        if any(label.casefold() == tag for label in question["tags"])
-    ]
-    questions.sort(
-        key=lambda question: (question["score"], question["created_at"]), reverse=True
-    )
-    return render(
-        request,
-        "questions/tag.html",
-        {
-            "page_title": f"Вопросы по тегу «{tag}»",
-            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
-        },
-    )
+    tag = get_object_or_404(Tag, slug=tag)
+    return render_list(request, "questions/tag.html", f"Вопросы по тегу «{tag.name}»", Question.objects.by_tag(tag.slug))
 
 
 def detail(request, question_id):
-    question = next((item for item in QUESTIONS if item["id"] == question_id), None)
-    if question is None:
-        raise Http404("Вопрос не найден.")
-
-    answers = sorted(
-        question["answers"],
-        key=lambda answer: (answer["score"], answer["created_at"]),
-        reverse=True,
-    )
-    return render(
-        request,
-        "questions/detail.html",
-        {
-            "page_title": question["title"],
-            "question": question,
-            "answers": paginate(answers, request, per_page=ANSWERS_PER_PAGE),
-        },
-    )
+    question = get_object_or_404(Question.objects.with_list_data(), pk=question_id)
+    answers = paginate(question.answers.popular(), request, per_page=ANSWERS_PER_PAGE)
+    return render(request, "questions/detail.html", {
+        "page_title": question.title, "question": question, "answers": answers,
+    })
 
 
 def ask(request):

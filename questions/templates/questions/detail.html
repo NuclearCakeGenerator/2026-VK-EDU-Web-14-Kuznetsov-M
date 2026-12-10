@@ -20,10 +20,9 @@
                 <p>{{ answer.text }}</p>
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                     {% include "questions/voting.html" with entry=answer label="Голосование за ответ" only %}
-                    <button class="btn btn-sm btn-outline-success{% if answer.accepted %} active{% endif %}"
-                        type="button" data-accept-answer aria-pressed="{{ answer.accepted|yesno:'true,false' }}">
-                        Правильный ответ
-                    </button>
+                    {% if answer.is_correct %}
+                    <span class="badge text-bg-success">Правильный ответ</span>
+                    {% endif %}
                 </div>
             </div>
         </article>

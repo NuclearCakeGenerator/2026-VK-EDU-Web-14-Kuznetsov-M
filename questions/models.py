@@ -1,15 +1,35 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 
 
+def vote_score(votes, target_field):
+    totals = (
+        votes.filter(**{target_field: models.OuterRef("pk")})
+        .values(target_field)
+        .annotate(total=models.Sum("value"))
+        .values("total")
+    )
+    return Coalesce(models.Subquery(totals), 0, output_field=models.BigIntegerField())
+
+
 class QuestionQuerySet(models.QuerySet):
     def with_list_data(self):
+        answer_counts = (
+            Answer.objects.filter(question_id=models.OuterRef("pk"))
+            .values("question_id")
+            .annotate(total=models.Count("pk"))
+            .values("total")
+        )
         return (
             self.select_related("author__profile")
             .prefetch_related("tags")
-            .annotate(score=models.Sum("likes__value", default=0))
+            .annotate(
+                score=vote_score(QuestionLike.objects, "question_id"),
+                answer_count=Coalesce(models.Subquery(answer_counts), 0),
+            )
         )
 
     def new(self):
@@ -26,8 +46,17 @@ class AnswerQuerySet(models.QuerySet):
     def popular(self):
         return (
             self.select_related("author__profile")
-            .annotate(score=models.Sum("likes__value", default=0))
+            .annotate(score=vote_score(AnswerLike.objects, "answer_id"))
             .order_by("-score", "-created_at", "-pk")
+        )
+
+
+class TagQuerySet(models.QuerySet):
+    def popular(self):
+        return (
+            self.filter(questions__isnull=False)
+            .annotate(question_count=models.Count("questions"))
+            .order_by("-question_count", "name")
         )
 
 
@@ -37,12 +66,17 @@ class Tag(models.Model):
         "адрес тега", max_length=50, allow_unicode=True, unique=True
     )
 
+    objects = TagQuerySet.as_manager()
+
     class Meta:
         verbose_name = "тег"
         verbose_name_plural = "теги"
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("questions:tag", args=[self.slug])
 
 
 class Question(models.Model):

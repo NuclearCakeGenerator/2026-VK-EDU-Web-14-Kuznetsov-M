@@ -64,19 +64,18 @@
                 <section class="mb-4" aria-labelledby="popular-tags">
                     <h2 class="h5" id="popular-tags">Популярные теги</h2>
                     <ul class="list-inline mb-0">
-                        <li class="list-inline-item"><a href="{% url 'questions:tag' 'html' %}">HTML</a></li>
-                        <li class="list-inline-item"><a href="{% url 'questions:tag' 'css' %}">CSS</a></li>
-                        <li class="list-inline-item"><a href="{% url 'questions:tag' 'javascript' %}">JavaScript</a>
-                        </li>
+                        {% for tag in popular_tags %}
+                        <li class="list-inline-item"><a href="{{ tag.get_absolute_url }}">{{ tag.name }}</a></li>
+                        {% empty %}
+                        <li class="text-body-secondary">Тегов пока нет.</li>
+                        {% endfor %}
                     </ul>
                 </section>
 
                 <section aria-labelledby="best-members">
                     <h2 class="h5" id="best-members">Лучшие участники</h2>
                     <ul class="mb-0">
-                        <li>Анна</li>
-                        <li>Иван</li>
-                        <li>Мария</li>
+                        <li class="text-body-secondary">Пока нет данных.</li>
                     </ul>
                 </section>
             </aside>
