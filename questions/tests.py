@@ -1,6 +1,11 @@
-from django.test import RequestFactory, SimpleTestCase
+from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 
+from core.models import Profile
+
+from .models import Answer, AnswerLike, Question, QuestionLike, Tag, VoteValue
 from .pagination import paginate
 
 
@@ -58,7 +63,9 @@ class PaginationTests(SimpleTestCase):
                 self.assertTrue(first_ids.isdisjoint(second_ids))
                 self.assertContains(second, 'href="?page=1&amp;q=html"')
                 self.assertContains(
-                    second, '<span class="page-link" aria-current="page">2</span>', html=True
+                    second,
+                    '<span class="page-link" aria-current="page">2</span>',
+                    html=True,
                 )
 
     def test_question_answers_have_their_own_pagination(self):
@@ -80,3 +87,93 @@ class PaginationTests(SimpleTestCase):
         self.assertEqual(response.context["questions"].number, 1)
         self.assertContains(response, "Вопросов пока нет.")
         self.assertNotContains(response, 'aria-label="Страницы вопросов"')
+
+
+class QuestionModelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        users = get_user_model().objects
+        cls.author = users.create_user(username="author")
+        cls.voter = users.create_user(username="voter")
+        Profile.objects.create(user=cls.author, nickname="Автор")
+        cls.question = Question.objects.create(
+            title="Первый вопрос", text="Текст", author=cls.author
+        )
+        cls.answer = Answer.objects.create(
+            question=cls.question,
+            text="Первый ответ",
+            author=cls.author,
+            is_correct=True,
+        )
+
+    def test_vote_constraints_on_both_models(self):
+        for model, target in (
+            (QuestionLike, {"question": self.question}),
+            (AnswerLike, {"answer": self.answer}),
+        ):
+            with self.subTest(model=model.__name__):
+                vote = model.objects.create(
+                    user=self.voter, value=VoteValue.LIKE, **target
+                )
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    model.objects.create(
+                        user=self.voter, value=VoteValue.DISLIKE, **target
+                    )
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    model.objects.filter(pk=vote.pk).update(value=0)
+
+    def test_only_one_profile_and_one_correct_answer(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Profile.objects.create(user=self.author)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Answer.objects.create(
+                question=self.question,
+                text="Другой правильный ответ",
+                author=self.author,
+                is_correct=True,
+            )
+        Answer.objects.create(
+            question=self.question, text="Обычный ответ", author=self.author
+        )
+
+    def test_question_lists_sort_and_count_votes_with_tags(self):
+        newer = Question.objects.create(
+            title="Новый вопрос", text="Текст", author=self.voter
+        )
+        html = Tag.objects.create(name="HTML", slug="html")
+        css = Tag.objects.create(name="CSS", slug="css")
+        self.question.tags.add(html, css)
+        QuestionLike.objects.create(
+            question=self.question, user=self.voter, value=VoteValue.LIKE
+        )
+        QuestionLike.objects.create(
+            question=newer, user=self.author, value=VoteValue.DISLIKE
+        )
+
+        self.assertEqual(list(Question.objects.new()), [newer, self.question])
+        self.assertEqual(list(Question.objects.popular()), [self.question, newer])
+        with self.assertNumQueries(2):
+            (tagged,) = Question.objects.by_tag("html")
+            self.assertEqual(tagged.score, 1)
+            self.assertEqual(tagged.author.profile.nickname, "Автор")
+            self.assertEqual({tag.slug for tag in tagged.tags.all()}, {"html", "css"})
+        self.assertEqual(
+            self.question.get_absolute_url(),
+            reverse("questions:detail", args=[self.question.pk]),
+        )
+
+    def test_answer_rating_is_computed_from_votes(self):
+        newer = Answer.objects.create(
+            question=self.question, text="Новый ответ", author=self.voter
+        )
+        AnswerLike.objects.create(
+            answer=self.answer, user=self.voter, value=VoteValue.LIKE
+        )
+        AnswerLike.objects.create(
+            answer=newer, user=self.author, value=VoteValue.DISLIKE
+        )
+
+        self.assertEqual(
+            [(answer.pk, answer.score) for answer in self.question.answers.popular()],
+            [(self.answer.pk, 1), (newer.pk, -1)],
+        )
