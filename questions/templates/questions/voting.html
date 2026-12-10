@@ -1,0 +1,11 @@
+<div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="{{ label }}" data-voting>
+    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="1"
+        aria-pressed="{% if entry.vote == 1 %}true{% else %}false{% endif %}">
+        Лайк
+    </button>
+    <output class="small text-nowrap">Рейтинг: <span data-score>{{ entry.score }}</span></output>
+    <button class="btn btn-sm btn-outline-secondary" type="button" data-vote="-1"
+        aria-pressed="{% if entry.vote == -1 %}true{% else %}false{% endif %}">
+        Дизлайк
+    </button>
+</div>

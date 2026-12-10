@@ -1,0 +1,49 @@
+{% extends "questions/voting_page.html" %}
+{% load static %}
+
+{% block head %}
+{{ block.super }}
+<script src="{% static 'js/question.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "questions/question_card.html" with question=question detail=True only %}
+
+<section id="answers" class="my-4" aria-labelledby="answers-title">
+    <h2 class="h4 mb-3" id="answers-title">Ответы</h2>
+
+    <div class="d-grid gap-3">
+        {% for answer in answers %}
+        <article class="card">
+            <div class="card-body">
+                {% include "questions/byline.html" with entry=answer only %}
+                <p>{{ answer.text }}</p>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    {% include "questions/voting.html" with entry=answer label="Голосование за ответ" only %}
+                    <button class="btn btn-sm btn-outline-success{% if answer.accepted %} active{% endif %}"
+                        type="button" data-accept-answer aria-pressed="{{ answer.accepted|yesno:'true,false' }}">
+                        Правильный ответ
+                    </button>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <p>Ответов пока нет.</p>
+        {% endfor %}
+    </div>
+    {% include "questions/pagination.html" with page=answers pagination_label="Страницы ответов" fragment="#answers" %}
+</section>
+
+<section aria-labelledby="reply-title">
+    <h2 class="h4 mb-3" id="reply-title">Ваш ответ</h2>
+    <form id="answer-form" method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label" for="answer-text">Текст ответа</label>
+            <textarea class="form-control" id="answer-text" name="answer" rows="5" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Отправить ответ</button>
+        <p class="form-text mb-0" id="answer-status" role="status"></p>
+    </form>
+</section>
+{% endblock %}
