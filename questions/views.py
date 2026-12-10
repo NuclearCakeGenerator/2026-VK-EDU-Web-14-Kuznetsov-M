@@ -2,6 +2,10 @@ from django.http import Http404
 from django.shortcuts import render
 
 from .data import QUESTIONS
+from .pagination import paginate
+
+QUESTIONS_PER_PAGE = 10
+ANSWERS_PER_PAGE = 15
 
 
 def index(request):
@@ -13,7 +17,7 @@ def index(request):
         "questions/index.html",
         {
             "page_title": "Новые вопросы",
-            "questions": questions,
+            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
         },
     )
 
@@ -29,7 +33,7 @@ def hot(request):
         "questions/hot.html",
         {
             "page_title": "Популярные вопросы",
-            "questions": questions,
+            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
         },
     )
 
@@ -49,7 +53,7 @@ def by_tag(request, tag):
         "questions/tag.html",
         {
             "page_title": f"Вопросы по тегу «{tag}»",
-            "questions": questions,
+            "questions": paginate(questions, request, per_page=QUESTIONS_PER_PAGE),
         },
     )
 
@@ -70,7 +74,7 @@ def detail(request, question_id):
         {
             "page_title": question["title"],
             "question": question,
-            "answers": answers,
+            "answers": paginate(answers, request, per_page=ANSWERS_PER_PAGE),
         },
     )
 

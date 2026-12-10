@@ -12,3 +12,5 @@
     <p>Вопросов пока нет.</p>
     {% endfor %}
 </div>
+
+{% include "questions/pagination.html" with page=questions pagination_label="Страницы вопросов" %}

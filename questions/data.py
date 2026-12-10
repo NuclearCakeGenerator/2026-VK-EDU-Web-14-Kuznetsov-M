@@ -1,4 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+
+OLDER_QUESTION_DATE = datetime.fromisoformat("2026-12-07T12:00:00+03:00")
+EXAMPLE_ANSWER_DATE = datetime.fromisoformat("2026-12-10T11:20:00+03:00")
 
 QUESTIONS = [
     {
@@ -35,6 +38,16 @@ QUESTIONS = [
                 "vote": 0,
                 "accepted": False,
             },
+        ] + [
+            {
+                "author": "Участник",
+                "text": f"Пример ответа {number} для проверки постраничного отображения.",
+                "created_at": EXAMPLE_ANSWER_DATE + timedelta(minutes=number),
+                "score": 0,
+                "vote": 0,
+                "accepted": False,
+            }
+            for number in range(1, 29)
         ],
     },
     {
@@ -85,4 +98,17 @@ QUESTIONS = [
             },
         ],
     },
+] + [
+    {
+        "id": 37 + number,
+        "title": f"Пример вопроса по HTML №{number}",
+        "text": "Тестовый вопрос для проверки списка и переходов между страницами.",
+        "author": "Участник",
+        "created_at": OLDER_QUESTION_DATE - timedelta(minutes=number),
+        "tags": ("HTML",),
+        "score": 0,
+        "vote": 0,
+        "answers": [],
+    }
+    for number in range(1, 21)
 ]

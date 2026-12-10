@@ -20,8 +20,9 @@
             {% if detail %}
             <a class="small" href="#answers">Ответы: {{ question.answers|length }}</a>
             {% else %}
-            <a class="small" href="{% url 'questions:detail' question.id %}#answers">Ответы: {{ question.answers|length
-                }}</a>
+            <a class="small" href="{% url 'questions:detail' question.id %}#answers">
+                Ответы: {{ question.answers|length }}
+            </a>
             {% endif %}
         </div>
     </div>
