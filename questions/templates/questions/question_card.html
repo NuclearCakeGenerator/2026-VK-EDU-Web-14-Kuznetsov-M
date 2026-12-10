@@ -1,0 +1,29 @@
+<article class="card">
+    <div class="card-body">
+        {% include "questions/byline.html" with entry=question only %}
+
+        {% if detail %}
+        <h1 class="h3">{{ question.title }}</h1>
+        {% else %}
+        <h2 class="h5"><a href="{{ question.get_absolute_url }}">{{ question.title }}</a></h2>
+        {% endif %}
+        <p>{{ question.text }}</p>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for tag in question.tags.all %}
+            <a class="badge text-bg-light border" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            {% include "questions/voting.html" with entry=question label="Голосование за вопрос" only %}
+            {% if detail %}
+            <a class="small" href="#answers">Ответы: {{ question.answer_count }}</a>
+            {% else %}
+            <a class="small" href="{{ question.get_absolute_url }}#answers">
+                Ответы: {{ question.answer_count }}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</article>

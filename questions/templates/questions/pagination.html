@@ -1,0 +1,34 @@
+{% if page.has_other_pages %}
+<nav class="mt-4" aria-label="{{ pagination_label }}">
+    <ul class="pagination pagination-sm flex-wrap mb-0">
+        {% if page.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{% querystring page=page.previous_page_number %}{{ fragment|default:'' }}">Назад</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Назад</span></li>
+        {% endif %}
+
+        {% for number in page.paginator.page_range %}
+        {% if number == page.number %}
+        <li class="page-item active">
+            <span class="page-link" aria-current="page">{{ number }}</span>
+        </li>
+        {% else %}
+        <li class="page-item">
+            <a class="page-link" href="{% querystring page=number %}{{ fragment|default:'' }}">{{ number }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{% querystring page=page.next_page_number %}{{ fragment|default:'' }}">Далее</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Далее</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
