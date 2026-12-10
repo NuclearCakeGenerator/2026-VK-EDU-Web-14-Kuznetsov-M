@@ -1,0 +1,5 @@
+[data-vote][aria-pressed="true"] {
+  color: var(--bs-body-bg);
+  background-color: var(--bs-emphasis-color);
+  border-color: var(--bs-emphasis-color);
+}
