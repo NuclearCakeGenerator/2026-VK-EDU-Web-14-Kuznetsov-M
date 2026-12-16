@@ -1,0 +1,221 @@
+Document size: 3730 bytes
+
+=== 1. Static file via nginx ===
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+
+Server Software:        nginx/1.30.9
+Server Hostname:        localhost
+Server Port:            80
+
+Document Path:          /sample.html
+Document Length:        3730 bytes
+
+Concurrency Level:      20
+Time taken for tests:   3.336 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      20165000 bytes
+HTML transferred:       18650000 bytes
+Requests per second:    1498.60 [#/sec] (mean)
+Time per request:       13.346 [ms] (mean)
+Time per request:       0.667 [ms] (mean, across all concurrent requests)
+Transfer rate:          5902.21 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.2      0       2
+Processing:     3   13   6.2     12      57
+Waiting:        2   12   5.9     10      57
+Total:          3   13   6.2     12      57
+
+Percentage of the requests served within a certain time (ms)
+  50%     12
+  66%     14
+  75%     16
+  80%     17
+  90%     21
+  95%     26
+  98%     31
+  99%     35
+ 100%     57 (longest request)
+
+=== 2. Static file via Gunicorn ===
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+
+Server Software:        gunicorn
+Server Hostname:        localhost
+Server Port:            8081
+
+Document Path:          /sample.html
+Document Length:        3730 bytes
+
+Concurrency Level:      20
+Time taken for tests:   3.145 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      19425000 bytes
+HTML transferred:       18650000 bytes
+Requests per second:    1589.98 [#/sec] (mean)
+Time per request:       12.579 [ms] (mean)
+Time per request:       0.629 [ms] (mean, across all concurrent requests)
+Transfer rate:          6032.32 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       1
+Processing:     4   12   5.7     11      51
+Waiting:        3   12   5.7     10      50
+Total:          4   12   5.7     11      51
+
+Percentage of the requests served within a certain time (ms)
+  50%     11
+  66%     13
+  75%     14
+  80%     15
+  90%     19
+  95%     25
+  98%     32
+  99%     35
+ 100%     51 (longest request)
+
+=== 3. Dynamic document via Gunicorn ===
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+
+Server Software:        gunicorn
+Server Hostname:        localhost
+Server Port:            8081
+
+Document Path:          /benchmark/dynamic/
+Document Length:        3730 bytes
+
+Concurrency Level:      20
+Time taken for tests:   3.283 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      19425000 bytes
+HTML transferred:       18650000 bytes
+Requests per second:    1523.21 [#/sec] (mean)
+Time per request:       13.130 [ms] (mean)
+Time per request:       0.657 [ms] (mean, across all concurrent requests)
+Transfer rate:          5778.99 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       1
+Processing:     4   13   7.3     11      69
+Waiting:        3   13   7.2     10      69
+Total:          4   13   7.3     11      69
+
+Percentage of the requests served within a certain time (ms)
+  50%     11
+  66%     13
+  75%     15
+  80%     16
+  90%     22
+  95%     27
+  98%     34
+  99%     43
+ 100%     69 (longest request)
+
+=== 4. Dynamic document via nginx and Gunicorn, cache disabled ===
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+
+Server Software:        nginx/1.30.9
+Server Hostname:        localhost
+Server Port:            80
+
+Document Path:          /benchmark/dynamic/
+Document Length:        3730 bytes
+
+Concurrency Level:      20
+Time taken for tests:   3.106 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      19445000 bytes
+HTML transferred:       18650000 bytes
+Requests per second:    1609.55 [#/sec] (mean)
+Time per request:       12.426 [ms] (mean)
+Time per request:       0.621 [ms] (mean, across all concurrent requests)
+Transfer rate:          6112.82 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       2
+Processing:     3   12   4.3     11      51
+Waiting:        2   12   4.3     11      51
+Total:          4   12   4.3     11      51
+
+Percentage of the requests served within a certain time (ms)
+  50%     11
+  66%     13
+  75%     14
+  80%     15
+  90%     17
+  95%     20
+  98%     23
+  99%     25
+ 100%     51 (longest request)
+
+=== 5. Dynamic document via nginx, cache hit ===
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+
+Server Software:        nginx/1.30.9
+Server Hostname:        localhost
+Server Port:            80
+
+Document Path:          /benchmark/cached/?run=1797413665-71731
+Document Length:        3730 bytes
+
+Concurrency Level:      20
+Time taken for tests:   2.711 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      19550000 bytes
+HTML transferred:       18650000 bytes
+Requests per second:    1844.13 [#/sec] (mean)
+Time per request:       10.845 [ms] (mean)
+Time per request:       0.542 [ms] (mean, across all concurrent requests)
+Transfer rate:          7041.53 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.2      0       2
+Processing:     3   11   5.6      9      45
+Waiting:        3   10   5.6      9      45
+Total:          3   11   5.6      9      46
+
+Percentage of the requests served within a certain time (ms)
+  50%      9
+  66%     11
+  75%     12
+  80%     13
+  90%     16
+  95%     23
+  98%     28
+  99%     36
+ 100%     46 (longest request)
