@@ -74,12 +74,21 @@ services:
       timeout: 3s
       retries: 12
 
+  wsgi-demo:
+    build: .
+    profiles: ["proxy"]
+    command: ["gunicorn", "--config", "gunicorn.conf.py", "wsgi_demo:application"]
+    ports:
+      - "127.0.0.1:8081:8000"
+
   nginx:
     image: nginx:stable-alpine
     profiles: ["proxy"]
     depends_on:
       - web
+      - wsgi-demo
     ports:
+      - "127.0.0.1:80:80"
       - "127.0.0.1:8080:80"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro

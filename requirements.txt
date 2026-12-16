@@ -12,3 +12,4 @@ celery-redbeat>=2.3,<3
 PyJWT>=2.10,<3
 python-dateutil>=2.9,<3
 packaging>=24
+gunicorn>=23,<26
