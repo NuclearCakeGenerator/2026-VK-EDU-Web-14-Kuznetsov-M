@@ -1,14 +1,20 @@
 from functools import wraps
+from time import time
+
+import jwt
+from django.conf import settings
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import AnswerForm, CorrectAnswerForm, QuestionForm, VoteForm
 from .models import Answer, Question, Tag
 from .pagination import paginate
+from .tasks import email_answer, publish_answer, question_channel
 
 QUESTIONS_PER_PAGE = 20
 ANSWERS_PER_PAGE = 30
@@ -25,6 +31,24 @@ def index(request):
     return render_list(request, "questions/index.html", "Новые вопросы", Question.objects.new())
 
 
+@require_GET
+def search(request):
+    query = request.GET.get("q", "").strip()[:120]
+    questions = Question.objects.search(query).with_list_data() if query else Question.objects.none()
+    return render_list(request, "questions/index.html", "Результаты поиска", questions)
+
+
+@require_GET
+def search_suggestions(request):
+    query = request.GET.get("q", "").strip()[:120]
+    questions = Question.objects.search(query, prefix=True)[:8] if len(query) >= 2 else []
+    return JsonResponse({
+        "results": [
+            {"title": question.title, "url": question.get_absolute_url()} for question in questions
+        ],
+    })
+
+
 def hot(request):
     return render_list(request, "questions/hot.html", "Популярные вопросы", Question.objects.popular())
 
@@ -34,12 +58,50 @@ def by_tag(request, tag):
     return render_list(request, "questions/tag.html", f"Вопросы по тегу «{tag.name}»", Question.objects.by_tag(tag.slug))
 
 
-def render_detail(request, question, form=None):
+def answer_page(request, question):
     answers = question.answers.popular().with_user_vote(request.user)
+    return paginate(answers, request, per_page=ANSWERS_PER_PAGE)
+
+
+@require_GET
+def answers_fragment(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    answers = answer_page(request, question)
+    new_answer = None
+    answer_id = request.GET.get("new_answer", "")
+    if answers.number == 1 and answer_id.isascii() and answer_id.isdecimal() and len(answer_id) <= 19:
+        answer_id = int(answer_id)
+        if answer_id <= 2**63 - 1 and all(answer.pk != answer_id for answer in answers):
+            new_answer = (
+                question.answers.popular().with_user_vote(request.user).filter(pk=answer_id).first()
+            )
+    return render(request, "questions/answer_list.html", {
+        "question": question,
+        "answers": answers,
+        "new_answer": new_answer,
+        "pagination_url": question.get_absolute_url(),
+    })
+
+
+@never_cache
+@require_GET
+def realtime_token(request):
+    if not settings.CENTRIFUGO_TOKEN_KEY:
+        return JsonResponse({"error": "Обновления в реальном времени отключены."}, status=503)
+    subject = str(request.user.pk) if request.user.is_authenticated else "guest"
+    token = jwt.encode(
+        {"sub": subject, "exp": int(time()) + 3600}, settings.CENTRIFUGO_TOKEN_KEY, algorithm="HS256",
+    )
+    return JsonResponse({"token": token})
+
+
+def render_detail(request, question, form=None):
     return render(request, "questions/detail.html", {
         "page_title": question.title,
         "question": question,
-        "answers": paginate(answers, request, per_page=ANSWERS_PER_PAGE),
+        "answers": answer_page(request, question),
+        "realtime_url": settings.CENTRIFUGO_WS_URL if settings.CENTRIFUGO_TOKEN_KEY else "",
+        "realtime_channel": question_channel(question.pk),
         "form": form,
     })
 
@@ -60,6 +122,10 @@ def add_answer(request, question):
     form = AnswerForm(request.POST, author=request.user, question=question)
     if form.is_valid():
         answer = form.save()
+        if settings.CENTRIFUGO_API_URL:
+            transaction.on_commit(lambda: publish_answer.delay(question.pk, answer.pk), robust=True)
+        if settings.EMAIL_HOST:
+            transaction.on_commit(lambda: email_answer.delay(answer.pk), robust=True)
         page = answer.page_number(ANSWERS_PER_PAGE)
         return redirect(f"{question.get_absolute_url()}?page={page}#answer-{answer.pk}")
     return render_detail(request, question, form)

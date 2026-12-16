@@ -1,5 +1,7 @@
-from .models import Tag
+from django.utils.functional import SimpleLazyObject
+
+from .sidebar import sidebar_data
 
 
 def sidebar(request):
-    return {"popular_tags": Tag.objects.popular()[:5]}
+    return {"sidebar": SimpleLazyObject(sidebar_data)}

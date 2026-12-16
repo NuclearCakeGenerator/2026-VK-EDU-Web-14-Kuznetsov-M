@@ -89,3 +89,19 @@ docker compose --env-file .env.docker exec web python manage.py test
 - `/admin/` — административная панель.
 
 Списки показывают по 20 вопросов, страница вопроса — по 30 ответов. Чтобы открыть следующую страницу, используйте ссылки пагинации или параметр `?page=2`.
+
+## Задание 5
+
+Для полного запуска добавьте в существующий `.env.docker` параметры Redis, Centrifugo и SMTP из `.env.example`. Для `CENTRIFUGO_HTTP_API_KEY` и `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY` задайте два разных случайных значения. Каждое можно сгенерировать командой `openssl rand -hex 32`. Сохраните прежние параметры PostgreSQL и Django.
+
+```bash
+docker compose --env-file .env.docker up -d --wait db redis
+docker compose --env-file .env.docker run --rm --build web python manage.py migrate
+docker compose --env-file .env.docker up --build --wait
+```
+
+- Форум доступен на [localhost:8000](http://localhost:8000/), тестовые письма — на [localhost:1080](http://localhost:1080/). Centrifugo принимает WebSocket на порту 8001. Официальный клиент Centrifuge JS 5.4.0 хранится в статике проекта. Если запускаете сайт через nginx, повторите `collectstatic`, чтобы прокси получил новые файлы.
+- Откройте один вопрос в двух браузерных сессиях и добавьте ответ. На первой странице второй вкладки появится ответ, а на других страницах появится уведомление. В MailDev должно прийти письмо автору вопроса, если у него задан email.
+- Начните вводить слово из заголовка или текста вопроса. Подсказки появятся после паузы в 300 мс. Кнопка «Найти» открывает полный список совпадений.
+- Рейтинги в боковой колонке обновляются каждые пять минут. Теги ранжируются по числу вопросов за три месяца, участники — по максимальному рейтингу их вопроса или ответа за неделю. При пустом кэше данные сразу читаются из PostgreSQL.
+- Логи фоновых процессов можно посмотреть командой `docker compose --env-file .env.docker logs -f worker beat centrifugo`.

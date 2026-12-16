@@ -1,4 +1,8 @@
+import re
+
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import models
 from django.db.models.functions import Coalesce
 from django.urls import reverse
@@ -22,6 +26,9 @@ def current_vote(votes, target_field, user):
     return Coalesce(models.Subquery(value), 0, output_field=models.IntegerField())
 
 
+QUESTION_SEARCH_VECTOR = SearchVector("title", "text", config="russian")
+
+
 class QuestionQuerySet(models.QuerySet):
     def with_user_vote(self, user):
         return self.annotate(vote=current_vote(QuestionLike.objects, "question_id", user))
@@ -40,6 +47,21 @@ class QuestionQuerySet(models.QuerySet):
                 score=vote_score(QuestionLike.objects, "question_id"),
                 answer_count=Coalesce(models.Subquery(answer_counts), 0),
             )
+        )
+
+    def search(self, text, *, prefix=False):
+        if prefix:
+            words = re.findall(r"[^\W_]+", text)
+            if not words:
+                return self.none()
+            query = SearchQuery(" & ".join(f"{word}:*" for word in words), config="russian", search_type="raw")
+        else:
+            query = SearchQuery(text, config="russian", search_type="websearch")
+        return (
+            self.alias(search_vector=QUESTION_SEARCH_VECTOR)
+            .filter(search_vector=query)
+            .annotate(search_rank=SearchRank(QUESTION_SEARCH_VECTOR, query))
+            .order_by("-search_rank", "-created_at", "-pk")
         )
 
     def new(self):
@@ -115,7 +137,8 @@ class Question(models.Model):
         verbose_name = "вопрос"
         verbose_name_plural = "вопросы"
         indexes = [
-            models.Index(fields=["-created_at", "-id"], name="question_newest_idx")
+            models.Index(fields=["-created_at", "-id"], name="question_newest_idx"),
+            GinIndex(QUESTION_SEARCH_VECTOR, name="question_search_idx"),
         ]
 
     def __str__(self):

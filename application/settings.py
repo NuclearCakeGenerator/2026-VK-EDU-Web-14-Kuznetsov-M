@@ -150,3 +150,53 @@ MEDIA_ROOT = BASE_DIR / "media"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+REDIS_HOST = environ.get("REDIS_HOST")
+REDIS_PORT = environ.get("REDIS_PORT", "6379")
+REDIS_CACHE_DB = environ.get("REDIS_CACHE_DB", "0")
+REDIS_BROKER_DB = environ.get("REDIS_BROKER_DB", "1")
+REDIS_BEAT_DB = environ.get("REDIS_BEAT_DB", "2")
+CACHE_TIMEOUT = int(environ.get("SIDEBAR_CACHE_TIMEOUT", "600"))
+if "test" in argv:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+elif REDIS_HOST:
+    redis_url = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": f"{redis_url}/{REDIS_CACHE_DB}",
+            "TIMEOUT": CACHE_TIMEOUT,
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
+                "IGNORE_EXCEPTIONS": True,
+            },
+        },
+    }
+    CELERY_BROKER_URL = f"{redis_url}/{REDIS_BROKER_DB}"
+    CELERY_REDBEAT_REDIS_URL = f"{redis_url}/{REDIS_BEAT_DB}"
+
+CELERY_BEAT_SCHEDULER = "redbeat.RedBeatScheduler"
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BEAT_SCHEDULE = {
+    "refresh-popular-tags": {
+        "task": "questions.tasks.refresh_popular_tags",
+        "schedule": int(environ.get("SIDEBAR_REFRESH_SECONDS", "300")),
+    },
+    "refresh-best-members": {
+        "task": "questions.tasks.refresh_best_members",
+        "schedule": int(environ.get("SIDEBAR_REFRESH_SECONDS", "300")),
+    },
+}
+
+CENTRIFUGO_API_URL = environ.get("CENTRIFUGO_API_URL", "")
+CENTRIFUGO_API_KEY = environ.get("CENTRIFUGO_HTTP_API_KEY", "")
+CENTRIFUGO_TOKEN_KEY = environ.get("CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY", "")
+CENTRIFUGO_WS_URL = environ.get("CENTRIFUGO_WS_URL", "")
+
+EMAIL_HOST = environ.get("EMAIL_HOST", "")
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_PORT = int(environ.get("EMAIL_PORT", "1025"))
+EMAIL_USE_TLS = environ.get("EMAIL_USE_TLS", "0") == "1"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = environ.get("DEFAULT_FROM_EMAIL", "forum@example.test")
+SITE_URL = environ.get("SITE_URL", "http://localhost:8000").rstrip("/")

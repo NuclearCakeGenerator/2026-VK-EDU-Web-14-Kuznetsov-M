@@ -8,6 +8,7 @@
     <title>{% block title %}{{ page_title }}{% endblock %} - Вопросы и ответы</title>
     <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}" />
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}" />
+    <script src="{% static 'js/search.js' %}" defer></script>
     {% block head %}{% endblock %}
 </head>
 
@@ -21,15 +22,19 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md">
-                    <form class="input-group" role="search" action="{% url 'questions:index' %}" method="get">
+                <div class="col-12 col-md position-relative">
+                    <form class="input-group" role="search" action="{% url 'questions:search' %}" method="get"
+                        data-suggestions-url="{% url 'questions:search_suggestions' %}">
                         <label class="visually-hidden" for="search">Поиск по вопросам</label>
                         <input class="form-control" id="search" name="q" type="search"
-                            placeholder="Поиск по вопросам" />
+                            placeholder="Поиск по вопросам" value="{{ request.GET.q|default:'' }}"
+                            maxlength="120" autocomplete="off" aria-controls="search-suggestions" />
                         <button class="btn btn-outline-secondary" type="submit">
                             Найти
                         </button>
                     </form>
+                    <ul class="list-group position-absolute start-0 end-0 top-100 z-3 mx-2"
+                        id="search-suggestions" aria-label="Подсказки поиска" hidden></ul>
                 </div>
 
                 <div class="col-12 col-md-auto d-flex flex-wrap align-items-center gap-3">
@@ -76,7 +81,7 @@
                 <section class="mb-4" aria-labelledby="popular-tags">
                     <h2 class="h5" id="popular-tags">Популярные теги</h2>
                     <ul class="list-inline mb-0">
-                        {% for tag in popular_tags %}
+                        {% for tag in sidebar.popular_tags %}
                         <li class="list-inline-item"><a href="{{ tag.get_absolute_url }}">{{ tag.name }}</a></li>
                         {% empty %}
                         <li class="text-body-secondary">Тегов пока нет.</li>
@@ -87,7 +92,11 @@
                 <section aria-labelledby="best-members">
                     <h2 class="h5" id="best-members">Лучшие участники</h2>
                     <ul class="mb-0">
+                        {% for member in sidebar.best_members %}
+                        <li>{{ member }}</li>
+                        {% empty %}
                         <li class="text-body-secondary">Пока нет данных.</li>
+                        {% endfor %}
                     </ul>
                 </section>
             </aside>

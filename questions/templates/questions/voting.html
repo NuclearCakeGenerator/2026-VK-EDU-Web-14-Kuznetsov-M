@@ -1,5 +1,5 @@
 <form method="post" action="{{ vote_url }}" data-vote-form data-vote="{{ entry.vote }}"
-    data-login-url="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">
+    data-login-url="{% url 'core:login' %}?next={{ pagination_url|default:request.get_full_path|urlencode }}">
     {% csrf_token %}
     <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="{{ label }}">
         {% if request.user.is_authenticated %}

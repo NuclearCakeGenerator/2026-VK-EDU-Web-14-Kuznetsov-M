@@ -23,61 +23,72 @@ function reportError(form, error) {
     form.querySelector("[data-ajax-error]").textContent = error.message || "Ошибка запроса.";
 }
 
-for (const form of document.querySelectorAll("[data-vote-form]")) {
-    const buttons = [...form.querySelectorAll("button[data-vote]")];
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = event.submitter;
-        if (!button || button.disabled) return;
+function bindVoteForms(root) {
+    for (const form of root.querySelectorAll("[data-vote-form]")) {
+        const buttons = [...form.querySelectorAll("button[data-vote]")];
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const button = event.submitter;
+            if (!button || button.disabled) return;
 
-        const data = new FormData(form);
-        data.set("value", button.value === form.dataset.vote ? "0" : button.value);
-        form.querySelector("[data-ajax-error]").textContent = "";
-        for (const option of buttons) option.disabled = true;
-        try {
-            const result = await sendAction(form, data);
-            if (!result) return;
-            form.dataset.vote = result.vote;
-            form.querySelector("[data-score]").textContent = result.score;
-            for (const option of buttons) {
-                option.setAttribute("aria-pressed", option.value === String(result.vote));
+            const data = new FormData(form);
+            data.set("value", button.value === form.dataset.vote ? "0" : button.value);
+            form.querySelector("[data-ajax-error]").textContent = "";
+            for (const option of buttons) option.disabled = true;
+            try {
+                const result = await sendAction(form, data);
+                if (!result) return;
+                form.dataset.vote = result.vote;
+                form.querySelector("[data-score]").textContent = result.score;
+                for (const option of buttons) {
+                    option.setAttribute("aria-pressed", option.value === String(result.vote));
+                }
+            } catch (error) {
+                reportError(form, error);
+            } finally {
+                for (const option of buttons) option.disabled = false;
             }
-        } catch (error) {
-            reportError(form, error);
-        } finally {
-            for (const option of buttons) option.disabled = false;
-        }
-    });
+        });
+    }
 }
 
-const acceptForms = [...document.querySelectorAll("[data-accept-form]")];
-for (const form of acceptForms) {
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = event.submitter;
-        if (!button || button.disabled) return;
+function bindAcceptForms(root) {
+    for (const form of root.querySelectorAll("[data-accept-form]")) {
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const button = event.submitter;
+            if (!button || button.disabled) return;
 
-        const data = new FormData(form);
-        data.set("answer_id", button.getAttribute("aria-pressed") === "true" ? "0" : button.value);
-        form.querySelector("[data-ajax-error]").textContent = "";
-        for (const option of acceptForms) option.querySelector("button").disabled = true;
-        try {
-            const result = await sendAction(form, data);
-            if (!result) return;
-            const answerId = String(result.answer_id);
-            for (const option of acceptForms) {
-                const control = option.querySelector("button");
-                const isCorrect = option.dataset.answer === answerId;
-                control.setAttribute("aria-pressed", isCorrect);
-                control.textContent = isCorrect ? "Снять отметку" : "Отметить правильным";
+            const data = new FormData(form);
+            data.set("answer_id", button.getAttribute("aria-pressed") === "true" ? "0" : button.value);
+            form.querySelector("[data-ajax-error]").textContent = "";
+            const acceptForms = document.querySelectorAll("[data-accept-form]");
+            for (const option of acceptForms) option.querySelector("button").disabled = true;
+            try {
+                const result = await sendAction(form, data);
+                if (!result) return;
+                const answerId = String(result.answer_id);
+                for (const option of acceptForms) {
+                    const control = option.querySelector("button");
+                    const isCorrect = option.dataset.answer === answerId;
+                    control.setAttribute("aria-pressed", isCorrect);
+                    control.textContent = isCorrect ? "Снять отметку" : "Отметить правильным";
+                }
+                for (const badge of document.querySelectorAll("[data-correct-badge]")) {
+                    badge.hidden = badge.dataset.correctBadge !== answerId;
+                }
+            } catch (error) {
+                reportError(form, error);
+            } finally {
+                for (const option of acceptForms) option.querySelector("button").disabled = false;
             }
-            for (const badge of document.querySelectorAll("[data-correct-badge]")) {
-                badge.hidden = badge.dataset.correctBadge !== answerId;
-            }
-        } catch (error) {
-            reportError(form, error);
-        } finally {
-            for (const option of acceptForms) option.querySelector("button").disabled = false;
-        }
-    });
+        });
+    }
 }
+
+bindVoteForms(document);
+bindAcceptForms(document);
+document.addEventListener("answers-updated", (event) => {
+    bindVoteForms(event.target);
+    bindAcceptForms(event.target);
+});
