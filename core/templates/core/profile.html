@@ -1,0 +1,21 @@
+{% extends "form_page.html" %}
+{% load static %}
+
+{% block title %}Настройки профиля{% endblock %}
+
+{% block form_content %}
+<h1 class="h3 mb-4">Настройки профиля</h1>
+<div class="d-flex align-items-center gap-2 mb-3">
+    {% if form.instance.avatar %}
+    <img src="{{ form.instance.avatar.url }}" class="rounded-circle object-fit-cover" alt="" width="64" height="64" />
+    {% else %}
+    <img src="{% static 'img/avatar.png' %}" class="rounded-circle" alt="" width="64" height="64" />
+    {% endif %}
+    <span class="text-body-secondary">Текущий аватар</span>
+</div>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+</form>
+{% endblock %}

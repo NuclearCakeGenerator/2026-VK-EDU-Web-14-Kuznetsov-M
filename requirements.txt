@@ -1,0 +1,14 @@
+asgiref==3.13.0
+Django==5.2.20
+django-debug-toolbar==6.2.0
+Faker==40.69.0
+Pillow==13.0.0
+sqlparse==0.6.1
+psycopg[binary]>=3.3,<4
+celery>=5.6,<6
+redis>=6,<8
+django-redis>=6,<8
+celery-redbeat>=2.3,<3
+PyJWT>=2.10,<3
+python-dateutil>=2.9,<3
+packaging>=24
