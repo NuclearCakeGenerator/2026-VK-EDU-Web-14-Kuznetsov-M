@@ -1,0 +1,44 @@
+{% extends "questions/voting_page.html" %}
+
+{% load static %}
+
+{% block head %}
+{{ block.super }}
+{% if realtime_url %}
+<script src="{% static 'vendor/centrifuge/centrifuge.js' %}" defer></script>
+<script src="{% static 'js/realtime.js' %}" defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "questions/question_card.html" with question=question detail=True %}
+
+<section id="answers" class="my-4" aria-labelledby="answers-title"
+    data-realtime-url="{{ realtime_url }}" data-channel="{{ realtime_channel }}"
+    data-token-url="{% url 'questions:realtime_token' %}"
+    data-fragment-url="{% url 'questions:answers_fragment' question.pk %}"
+    data-page="{{ answers.number }}">
+    <h2 class="h4 mb-3" id="answers-title">Ответы</h2>
+
+    <p class="alert alert-info" role="status" data-new-answer hidden>
+        Появился новый ответ. <a href="{{ question.get_absolute_url }}#answers">Открыть первую страницу</a>
+    </p>
+    <div id="answer-list">
+        {% include "questions/answer_list.html" %}
+    </div>
+</section>
+
+<section aria-labelledby="reply-title">
+    <h2 class="h4 mb-3" id="reply-title">Ваш ответ</h2>
+    {% if request.user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {% include "form_fields.html" %}
+        <button class="btn btn-primary" type="submit">Отправить ответ</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">Войдите</a>, чтобы ответить.</p>
+    <button class="btn btn-primary" type="button" disabled title="Войдите, чтобы ответить">Отправить ответ</button>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+<div class="d-grid gap-3">
+    {% if new_answer %}
+    {% include "questions/answer_card.html" with answer=new_answer %}
+    {% endif %}
+    {% for answer in answers %}
+    {% include "questions/answer_card.html" %}
+    {% empty %}
+    <p>Ответов пока нет.</p>
+    {% endfor %}
+</div>
+{% include "questions/pagination.html" with page=answers pagination_label="Страницы ответов" fragment="#answers" %}
